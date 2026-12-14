@@ -1,5 +1,9 @@
 # Novidades do Sambinha
 
+## 1.1.0 — 2026-12-14
+
+Deixa de falhar quando o destino é um NFS. `nfs` e `nfs4` eram tratados como sistemas de arquivos com atributos POSIX nativos, então o rclone recebia `--metadata` e tentava `chown`/`chtimes` no destino, o que um cliente sem root (ou cujos ids o servidor mapeia) não consegue fazer: o job falhava com `operation not permitted`. O NFS agora é tratado como os outros montados sem dono confiável: sem `--metadata`, e os arquivos ficam com o dono e as permissões da montagem. Nesses destinos o rclone também recebe `--no-update-modtime`, então uma atualização de data que falha em um arquivo já idêntico deixa de contar como erro. Destinos em sistemas POSIX locais e S3 não mudam. A suíte unitária passa.
+
 ## 1.0.0 — 2026-10-30
 
 Primeira versão estável, e o repositório agora é público. Nenhuma mudança de comportamento desde a 0.20.0: as opções, os formatos de estado e índice, o layout do destino e a linha de comando são os que a 0.20.0 entregou, e a partir desta versão seguem versionamento semântico (uma quebra de compatibilidade exige uma nova versão maior). Todo o histórico do Git foi varrido com o gitleaks antes da publicação e nenhum segredo foi encontrado. A suíte completa passa.

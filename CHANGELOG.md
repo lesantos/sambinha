@@ -1,5 +1,9 @@
 # Sambinha changes
 
+## 1.1.0 — 2026-12-14
+
+Stop failing when the destination is an NFS mount. `nfs` and `nfs4` were treated as filesystems with native POSIX attributes, so rclone received `--metadata` and tried `chown`/`chtimes` on the destination, which a non-root client (or one whose ids the server squashes) cannot do: the job failed with `operation not permitted`. NFS is now handled like other mounts without reliable ownership: no `--metadata`, and the files keep the mounted ownership and modes. For these destinations rclone also receives `--no-update-modtime`, so a failed modification-time update on a file that is already identical no longer counts as an error. Destinations on local POSIX filesystems and S3 are unchanged. The unit suite passes.
+
 ## 1.0.0 — 2026-10-30
 
 First stable release, and the repository is now public. No change in behavior since 0.20.0: the options, the state and index formats, the destination layout and the command line are the ones 0.20.0 shipped, and from this version they follow semantic versioning (a breaking change needs a new major version). The full Git history was scanned with gitleaks before publishing and no secret was found. The full suite passes.

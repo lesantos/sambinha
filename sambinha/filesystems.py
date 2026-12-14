@@ -8,10 +8,11 @@ from pathlib import Path
 # Request ownership/mode metadata only for filesystems with native POSIX
 # attributes. FAT/exFAT, mapped Windows/network mounts and unknown backends
 # keep their mounted ownership/modes. Detection never changes a user's file
-# or creates a probe, including during simulation.
+# or creates a probe, including during simulation. NFS is excluded: a non-root
+# client cannot chown to the source owner and the server may squash ids.
 _POSIX_FILESYSTEMS = frozenset({
     "ext2", "ext3", "ext4", "btrfs", "xfs", "f2fs", "jfs", "reiserfs",
-    "zfs", "tmpfs", "ramfs", "overlay", "aufs", "ubifs", "nfs", "nfs4",
+    "zfs", "tmpfs", "ramfs", "overlay", "aufs", "ubifs",
     # macOS native volumes; the kernel reports HFS+ as "hfs".
     "apfs", "hfs",
 })
@@ -131,7 +132,10 @@ def supports_posix_metadata(destination):
 
 def metadata_flags(destination, *, remote=False):
     """Remote metadata is stored by rclone; local attributes need support."""
-    return ["--metadata"] if remote or supports_posix_metadata(destination) else []
+    if remote or supports_posix_metadata(destination):
+        return ["--metadata"]
+    # Mounts like NFS may refuse chtimes on identical files; skip that update.
+    return ["--no-update-modtime"]
 
 
 def needs_destination_link_scan(destination):
